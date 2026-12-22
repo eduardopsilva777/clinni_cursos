@@ -25,7 +25,8 @@ compra assiste dentro do painel da Clinni. A etapa 1 valida a ideia e serve para
 - Curso só aparece na vitrine se estiver aprovado E a clínica estiver aprovada e com
   mensalidade ativa.
 - Mensalidade vencida: os cursos saem da vitrine, mas quem já comprou continua assistindo.
-- Editar o conteúdo de um curso publicado o devolve para análise; os alunos mantêm acesso.
+- Editar um curso publicado cria uma nova versão, que passa por análise. A versão aprovada
+  continua no ar, e para os alunos, até a nova ser aprovada.
 - Certificado só com 100% das aulas concluídas e todos os quizzes aprovados (70%).
 - Tudo que é fictício (clínicas, preços, avaliações, planos) é identificado como demonstração.
 
@@ -44,7 +45,10 @@ A escolha técnica foi delegada pelo dono do projeto (ele falou só de resultado
 
 ## Escolhas do construtor (podem ser corrigidas)
 - Vite, React, TypeScript, Three.js. Regras de negócio em funções puras e testadas.
-- Planos e preços da mensalidade são exemplos a definir.
+- Planos e preços da mensalidade são exemplos a definir; cada plano limita o número de cursos.
+- Assinatura visual: cada categoria é uma peça 3D (argola, pinça, cílios, rolo de jade, pedras,
+  esmalte). A peça começa em gesso e ganha acabamento conforme o aluno avança.
+- Cores de esmalte: ameixa #3A0D24, cereja #C8143C, rosa #F7B4C6, gelo #CFE3EA, branco.
 - Com mensalidade, o valor da venda do curso é 100% da clínica; na etapa 3 o pagamento
   deve ir direto para a conta de recebimento dela.
 - 3D simplificado em aparelhos fracos e parado para quem pede menos movimento.
