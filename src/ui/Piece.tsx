@@ -6,10 +6,20 @@ const src = (c: CategoryId, v: number | 'gesso') => `./pieces/${c}-${v}.webp`;
 
 export const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Aparelhos com pouca memória ou economia de dados ficam com as imagens. */
+let webgl: boolean | null = null;
+/** Alguns navegadores bloqueiam o 3D: testa uma vez e devolve o contexto usado no teste. */
+const hasWebGL = () => {
+  if (webgl !== null) return webgl;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return webgl = !!gl;
+  } catch { return webgl = false; }
+};
+/** Aparelhos sem 3D, com pouca memória ou economia de dados ficam com as imagens. */
 export const canUse3D = () => {
   const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return !((n.deviceMemory ?? 8) <= 2 || n.connection?.saveData);
+  return !((n.deviceMemory ?? 8) <= 2 || n.connection?.saveData) && hasWebGL();
 };
 
 interface Look { category: CategoryId; variant?: number; finish?: number }

@@ -11,6 +11,7 @@ import { MyCourses, Onboarding } from '../pages/Student';
 import { BoardPage, LessonPage, QuizPage } from '../pages/Lesson';
 import { DeskPage } from '../pages/Desk';
 import { MapPage, ReviewPage } from '../pages/Review';
+import { PinsPage, TrainingPage } from '../pages/Training';
 import { Certificate } from '../pages/Certificate';
 import { ClinicPanel } from '../pages/ClinicPanel';
 import { CourseEditor } from '../pages/CourseEditor';
@@ -33,6 +34,8 @@ function view(page: string, p: string[], courseTitle: (id: string) => string): V
     case 'mesa': return { title: courseTitle(p[0]), area: 'aluno', el: <DeskPage key={p[0]} courseId={p[0]} /> };
     case 'quadro': return { title: 'Quadro', area: 'aluno', el: <BoardPage key={p.join()} courseId={p[0]} moduleId={p[1]} /> };
     case 'revisao': return { title: 'Revisão', area: 'aluno', el: <ReviewPage key={p[0]} courseId={p[0]} /> };
+    case 'treino': return { title: 'Treino', area: 'aluno', el: <TrainingPage key={p[0]} courseId={p[0]} /> };
+    case 'pins': return { title: 'Pins', area: 'aluno', el: <PinsPage key={p[0]} courseId={p[0]} /> };
     case 'mapa': return { title: 'Mapa de estudo', area: 'aluno', el: <MapPage key={p[0]} courseId={p[0]} /> };
     case 'aula': return { title: courseTitle(p[0]), area: 'aluno', el: <LessonPage key={p.join()} courseId={p[0]} lessonId={p[1]} /> };
     case 'quiz': return { title: 'Quiz', area: 'aluno', el: <QuizPage key={p.join()} courseId={p[0]} moduleId={p[1]} /> };
@@ -58,7 +61,7 @@ export function App() {
 
   const cur = (page: string) => (route.page === page ? 'page' : undefined);
   const heroField = ['curso', 'comprar', 'boas-vindas'].includes(route.page) ? course(route.params[0])?.live?.category : undefined;
-  const study = ['mesa', 'quadro', 'revisao', 'mapa', 'aula', 'quiz'].includes(route.page) && !!course(route.params[0])?.live;
+  const study = ['mesa', 'quadro', 'revisao', 'mapa', 'treino', 'pins', 'aula', 'quiz'].includes(route.page) && !!course(route.params[0])?.live;
   return (
     <div className={`app area-${v.area} page-${route.page}${study ? ' is-study' : ''}`} style={heroField ? { ['--field' as string]: CATEGORIES[heroField].field } : undefined}>
       <a className="skip" href="#conteudo" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Ir para o conteúdo</a>

@@ -41,10 +41,23 @@ export function createStage(canvas: HTMLCanvasElement, calm: boolean, frame: (ti
   key.position.set(-3, 5, 6);
   scene.add(key);
 
+  // Aparelho lento: baixa a nitidez em dois passos e depois congela as sombras, para manter o movimento.
+  const steps = [Math.min(devicePixelRatio, 2), Math.min(devicePixelRatio, 1), 0.7];
+  let level = 0, slow = 0, seenFrames = 0;
+  const pace = (ms: number) => {
+    if (calm || ++seenFrames < 8 || level > steps.length - 1) return;
+    slow = ms > 45 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow < 10) return;
+    slow = 0; level++;
+    while (level < steps.length && steps[level] >= renderer.getPixelRatio()) level++;
+    if (level < steps.length) { renderer.setPixelRatio(steps[level]); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); }
+    else renderer.shadowMap.autoUpdate = false;
+  };
   let raf = 0, last = 0, clock = 0, visible = false;
   const draw = (now: number) => {
     raf = 0;
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
+    if (last) pace(now - last);
     last = now; clock += calm ? 0 : dt;
     frame(clock, calm ? 1 : dt, stage);
     renderer.render(scene, camera);

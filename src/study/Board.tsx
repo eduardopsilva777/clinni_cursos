@@ -6,7 +6,8 @@ import '@excalidraw/excalidraw/index.css';
 import { boardKey, getBoard, saveBoard } from '../data/boards';
 import type { CourseContent, Module } from '../domain/types';
 import { toast } from '../ui/bits';
-import { TEMPLATE_IDS, TEMPLATES, templateFor, templateUrl, type TemplateId } from './templates';
+import { actions } from '../data/store';
+import { STAMP_IDS, STAMPS, TEMPLATE_IDS, TEMPLATES, templateFor, templateUrl, type StampId, type TemplateId } from './templates';
 
 (window as unknown as { EXCALIDRAW_ASSET_PATH: string }).EXCALIDRAW_ASSET_PATH = new URL('./excalidraw/', location.href.split('#')[0]).href;
 
@@ -32,7 +33,7 @@ function firstScene(c: CourseContent, m: Module): ExcalidrawInitialDataState {
 export default function Board({ courseId, content, module, onReady }: { courseId: string; content: CourseContent; module: Module; onReady?: (h: BoardHandle) => void }) {
   const key = boardKey(courseId, module.id);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<'' | 'moldes' | 'carimbos'>(''), photo = useRef<HTMLInputElement>(null);
   const blank = useRef(false), ready = useRef(false);
   const version = useRef<number | null>(null), timer = useRef(0), pending = useRef<(() => void) | null>(null), thumb = useRef('');
 
@@ -59,6 +60,7 @@ export default function Board({ courseId, content, module, onReady }: { courseId
       const kept = Object.fromEntries(Object.entries(files).filter(([id]) => used.has(id as never)));
       const save = () => saveBoard(key, { elements: live, files: kept, background, thumb: thumb.current });
       void save();
+      if (live.length) actions.markDrew(courseId, module.id);
       void exportToCanvas({ elements: live, files: kept, maxWidthOrHeight: 640, exportPadding: 24, appState: { exportBackground: true, viewBackgroundColor: background } })
         .then((c: HTMLCanvasElement) => { thumb.current = c.toDataURL('image/webp', 0.8); return save(); })
         .catch(() => { /* a miniatura é opcional, o desenho já foi salvo */ });
@@ -79,7 +81,28 @@ export default function Board({ courseId, content, module, onReady }: { courseId
   const useTemplate = (id: TemplateId) => {
     api?.addFiles([fileOf(id)]);
     add([templateAt(id, free(), 0)]);
-    setPicking(false);
+    setPicking('');
+  };
+  /** Coloca uma imagem no meio do que está visível, já selecionada para ajustar. */
+  const drop = (file: BinaryFileData, width: number, height: number) => {
+    if (!api) return;
+    const st = api.getAppState(), x = st.width / 2 / st.zoom.value - st.scrollX - width / 2, y = st.height / 2 / st.zoom.value - st.scrollY - height / 2;
+    api.addFiles([file]);
+    const [el] = convertToExcalidrawElements([{ type: 'image', fileId: file.id, status: 'saved', x, y, width, height } as unknown as Skeleton[number]]);
+    api.setActiveTool({ type: 'selection' });
+    api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), el], appState: { selectedElementIds: { [el.id]: true } }, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    setPicking('');
+  };
+  const useStamp = (id: StampId) => drop({ id: `carimbo-${id}`, dataURL: STAMPS[id].url, mimeType: 'image/svg+xml', created: 1 } as unknown as BinaryFileData, STAMPS[id].w, STAMPS[id].h);
+  const usePhoto = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      // Reduz antes de guardar: foto de celular passa fácil de 5 MB.
+      const img = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      const s = 420 / Math.max(c.width, c.height);
+      drop({ id: `foto-${crypto.randomUUID?.() ?? Date.now()}`, dataURL: c.toDataURL('image/jpeg', 0.85), mimeType: 'image/jpeg', created: Date.now() } as unknown as BinaryFileData, c.width * s, c.height * s);
+    } catch { toast('Não foi possível abrir esta imagem. Use uma foto JPG ou PNG.'); }
   };
   // O texto é medido com a fonte já carregada; antes disso o título sairia cortado.
   useEffect(() => {
@@ -115,9 +138,13 @@ export default function Board({ courseId, content, module, onReady }: { courseId
   return (
     <div className="board">
       <div className="board-bar">
-        <button className="btn btn-line btn-small" aria-expanded={picking} onClick={() => setPicking(!picking)}>Moldes</button>
-        <small>Salvo neste aparelho. Para colar uma foto da sua prática, arraste ou use o botão de imagem.</small>
-        {picking && (
+        <button className="btn btn-line btn-small" aria-expanded={picking === 'moldes'} onClick={() => setPicking(picking === 'moldes' ? '' : 'moldes')}>Moldes</button>
+        <button className="btn btn-line btn-small" aria-expanded={picking === 'carimbos'} onClick={() => setPicking(picking === 'carimbos' ? '' : 'carimbos')}>Carimbos</button>
+        <button className="btn btn-line btn-small" onClick={() => photo.current?.click()}><span>Foto<span className="wide-only"> da prática</span></span></button>
+        <input ref={photo} type="file" accept="image/*" hidden onChange={(e) => { void usePhoto(e.target.files?.[0]); e.target.value = ''; }} />
+        <small className="wide-only">Tudo fica só neste aparelho.</small>
+        {picking === 'carimbos' && <div className="molds stamps">{STAMP_IDS.map((id) => <button key={id} onClick={() => useStamp(id)}><img src={STAMPS[id].url} alt="" />{STAMPS[id].name}</button>)}</div>}
+        {picking === 'moldes' && (
           <div className="molds">{TEMPLATE_IDS.map((id) => <button key={id} onClick={() => useTemplate(id)}><img src={templateUrl(id)} alt="" />{TEMPLATES[id].name}</button>)}</div>
         )}
       </div>

@@ -38,17 +38,28 @@ export const useApp = () => useSyncExternalStore((f) => { listeners.add(f); retu
 const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
 export const newId = (t: string) => `${slug(t) || 'item'}-${Math.random().toString(36).slice(2, 8)}`;
 
+const pinListeners = new Set<(p: study.Pin) => void>();
+export const onPin = (f: (p: study.Pin) => void) => { pinListeners.add(f); return () => { pinListeners.delete(f); }; };
+/** Ação de estudo: além do efeito, conta o dia e entrega pins. */
+function act(courseId: string, next: State) {
+  const { state: s, won } = study.logStudy(next, courseId, r.today());
+  set(s);
+  won.forEach((p) => pinListeners.forEach((f) => f(p)));
+}
+
 export const actions = {
   buy: (courseId: string) => set(r.buy(state, courseId, r.today())),
   setProfile: (p: Partial<Profile>) => set({
     ...state, profile: { ...state.profile, ...p },
     enrollments: p.name ? state.enrollments.map((e) => (e.studentId === r.ME ? { ...e, studentName: p.name! } : e)) : state.enrollments,
   }),
-  toggleLesson: (c: string, l: string) => set(r.toggleLesson(state, c, l)),
-  addMark: (c: string, lessonId: string, at: number | null, text: string) => set(study.addMark(state, c, { id: newId('nota'), lessonId, at, text })),
+  toggleLesson: (c: string, l: string) => act(c, r.toggleLesson(state, c, l)),
+  addMark: (c: string, lessonId: string, at: number | null, text: string) => act(c, study.addMark(state, c, { id: newId('nota'), lessonId, at, text })),
   removeMark: (c: string, id: string) => set(study.removeMark(state, c, id)),
-  answerCard: (c: string, id: string, knew: boolean) => set(study.answerCard(state, c, id, knew, r.today())),
-  saveQuiz: (c: string, m: string, n: number) => set(r.saveQuiz(state, c, m, n)),
+  answerCard: (c: string, id: string, knew: boolean) => act(c, study.answerCard(state, c, id, knew, r.today())),
+  markDrew: (c: string, m: string) => act(c, study.markDrew(state, c, m)),
+  saveTraining: (c: string, n: number) => act(c, study.saveTraining(state, c, n)),
+  saveQuiz: (c: string, m: string, n: number) => act(c, r.saveQuiz(state, c, m, n)),
   updateEnrollment: (c: string, p: Partial<Enrollment>) => set(r.updateEnrollment(state, c, p)),
 
   registerClinic(c: Pick<Clinic, 'name' | 'city' | 'bio' | 'responsible' | 'planId'>) {
@@ -79,7 +90,7 @@ export const actions = {
     if (c?.live && !r.myEnrollment(s, id)?.done.length) {
       s = r.updateEnrollment(s, id, { done: r.lessonsOf(c.live).slice(0, 4).map((l) => l.id), quiz: { [c.live.modules[0].id]: 100 } });
     }
-    set(s);
+    set(study.logStudy(s, id, r.today()).state);
   },
   reset: () => { set(seed()); void clearBoards(); },
 };

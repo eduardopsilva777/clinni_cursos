@@ -63,6 +63,14 @@ export interface Enrollment {
   marks: Mark[];
   /** Revisão de cada carta: caixa atual e próximo dia. */
   cards: Record<string, { box: number; due: string }>;
+  /** Dias em que estudou, AAAA-MM-DD, sem repetir. */
+  days: string[];
+  /** Módulos com desenho no quadro. */
+  drew: string[];
+  /** Melhor resultado do treino, de 0 a 100; nulo se nunca treinou. */
+  training: number | null;
+  /** Pins ganhos e o dia de cada um. Não se perde pin. */
+  pins: Record<string, string>;
   lastLessonId: string;
   review: Review | null;
   /** Dia em que o certificado foi emitido. */

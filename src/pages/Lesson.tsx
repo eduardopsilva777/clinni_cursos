@@ -12,11 +12,15 @@ import { Lock, NotFound, Star, toast } from '../ui/bits';
 
 type Mode = 'video' | 'dois' | 'quadro';
 let lastMode: Mode = 'dois';
+const SPLIT = 'clinni-divisao', clampSplit = (n: number) => Math.min(68, Math.max(28, Math.round(n)));
+const readSplit = () => { try { return clampSplit(Number(localStorage.getItem(SPLIT)) || 44); } catch { return 44; } };
 
 export function LessonPage({ courseId, lessonId }: { courseId: string; lessonId: string }) {
   const s = useApp(), c = s.courses.find((x) => x.id === courseId)?.live, e = myEnrollment(s, courseId);
   const all = c ? lessonsOf(c) : [], i = all.findIndex((l) => l.id === lessonId), l = all[i];
   const narrow = useNarrow(), [mode, setMode] = useState<Mode>(narrow ? 'video' : lastMode), [ticks, setTicks] = useState<string[]>([]);
+  const [split, setSplit] = useState(readSplit), [hidden, setHidden] = useState(narrow), area = useRef<HTMLDivElement>(null);
+  const resize = (n: number) => { const v = clampSplit(n); setSplit(v); try { localStorage.setItem(SPLIT, String(v)); } catch { /* vale só agora */ } };
   const player = useRef<PlayerHandle>(null), board = useRef<BoardHandle | null>(null), waiting = useRef<(() => void) | null>(null);
   useEffect(() => { if (e && l && e.lastLessonId !== l.id) actions.updateEnrollment(courseId, { lastLessonId: l.id }); }, [courseId, l?.id, !e]);
   if (!c || !l) return <NotFound what="Aula" />;
@@ -41,9 +45,12 @@ export function LessonPage({ courseId, lessonId }: { courseId: string; lessonId:
         )}
         {e ? <button className="btn btn-small" onClick={complete}>{done ? 'Voltar à mesa' : 'Concluir aula'}</button> : <a className="btn btn-small" href={to('comprar', courseId)}>Comprar curso</a>}
       </>}>
-      <div className={`split mode-${show}`}>
+      <div ref={area} className={`split mode-${show}`} style={{ ['--split' as string]: `${split}%` }}>
         <div className="split-video">
-          <Player ref={player} c={c} l={l} marks={marks.flatMap((m) => (m.at === null ? [] : [m.at]))} />
+          <div className={'player-box' + (hidden && show === 'quadro' ? ' is-hidden' : '')}>
+            <Player ref={player} c={c} l={l} marks={marks.flatMap((m) => (m.at === null ? [] : [m.at]))} />
+            {show === 'quadro' && <button className="float-hide" onClick={() => setHidden(!hidden)}>{hidden ? 'Mostrar vídeo' : 'Esconder vídeo'}</button>}
+          </div>
           <div className="lesson-cols">
             {e && <Notes courseId={courseId} l={l} e={e} player={player} paste={paste} />}
             {points.length > 0 && <section><h2>Nesta aula</h2><ul className="points">{points.map((p) => <li key={p}>{p}</li>)}</ul><button className="link" onClick={() => paste(l.title, points)}>Colar resumo no quadro</button></section>}
@@ -56,6 +63,12 @@ export function LessonPage({ courseId, lessonId }: { courseId: string; lessonId:
             {e && progress(c, e) >= 50 && <Opinion courseId={courseId} e={e} />}
           </div>
         </div>
+        {show === 'dois' && (
+          <div className="splitter" role="separator" aria-orientation="vertical" aria-label="Largura do vídeo" aria-valuenow={split} aria-valuemin={28} aria-valuemax={68} tabIndex={0}
+            onPointerDown={(ev) => ev.currentTarget.setPointerCapture(ev.pointerId)}
+            onPointerMove={(ev) => { if (!ev.currentTarget.hasPointerCapture(ev.pointerId) || !area.current) return; const b = area.current.getBoundingClientRect(); resize(((ev.clientX - b.left) / b.width) * 100); }}
+            onKeyDown={(ev) => { if (ev.key === 'ArrowLeft') resize(split - 3); else if (ev.key === 'ArrowRight') resize(split + 3); else return; ev.preventDefault(); }}><i /></div>
+        )}
         {show !== 'video' && (
           <div className="split-board">
             {narrow && <button className="btn board-close" onClick={() => pick('video')}>Fechar quadro</button>}

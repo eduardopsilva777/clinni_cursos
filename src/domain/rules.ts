@@ -53,7 +53,7 @@ export function buy(s: State, courseId: string, day: string): State {
   if (!course || myEnrollment(s, courseId)) return s;
   const e: Enrollment = {
     id: `${ME}-${courseId}`, studentId: ME, studentName: s.profile.name, courseId, date: day,
-    paidCents: course.live.priceCents, done: [], quiz: {}, marks: [], cards: {}, lastLessonId: '', review: null,
+    paidCents: course.live.priceCents, done: [], quiz: {}, marks: [], cards: {}, days: [], drew: [], training: null, pins: {}, lastLessonId: '', review: null,
   };
   return { ...s, enrollments: [...s.enrollments, e] };
 }

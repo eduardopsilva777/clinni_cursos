@@ -2,7 +2,7 @@ import type { CategoryId } from '../domain/types';
 
 // Moldes para riscar. São SVGs próprios: entram no quadro como imagem travada, atrás do desenho do aluno.
 
-export type TemplateId = 'orelha' | 'rosto' | 'olho' | 'mao' | 'costas';
+export type TemplateId = 'orelha' | 'rosto' | 'sobrancelha' | 'olho' | 'nariz' | 'labios' | 'mao' | 'unha' | 'costas';
 
 const wrap = (w: number, h: number, main: string, thin: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="#8b5c6f" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="5">${main}</g><g stroke-width="3" stroke="#c79fae">${thin}</g></svg>`;
@@ -48,15 +48,48 @@ const back = wrap(620, 720,
   mirror(310, p('M150 214C176 190 226 196 250 226C262 270 238 322 208 352C176 330 152 272 150 214Z') + p('M226 126C252 142 284 150 310 152') + p('M194 640C230 604 276 606 304 650'))
   + `<g stroke-dasharray="3 13">${p('M310 120V620')}</g>`);
 
+const brow = wrap(760, 420,
+  p('M118 196C170 158 330 110 500 88C580 84 650 130 692 186C640 140 580 122 506 128C350 146 210 186 136 222C120 224 108 208 118 196Z'),
+  p('M190 330C250 262 330 244 400 248C480 254 540 290 580 330C510 366 430 380 360 376C290 372 230 354 190 330Z') + '<circle cx="390" cy="312" r="46"/>'
+  + `<g stroke-dasharray="3 13">${p('M140 400V60')}${p('M390 400L560 60')}${p('M526 400L720 148')}</g>`);
+const nose = wrap(420, 500,
+  mirror(210, p('M176 40C176 150 168 230 150 290C120 300 92 330 98 374C104 412 142 420 166 400')),
+  mirror(210, p('M132 392C146 370 176 374 184 400') + p('M166 400C184 432 196 438 210 440') + p('M150 290C158 300 160 316 156 330')) + `<g stroke-dasharray="3 13">${p('M210 40V470')}</g>`);
+const lips = wrap(600, 420,
+  p('M70 210C140 150 210 96 262 96C282 96 292 108 300 112C308 108 318 96 338 96C390 96 460 150 530 210C470 290 390 334 300 334C210 334 130 290 70 210Z'),
+  p('M70 210C150 200 230 216 300 208C370 216 450 200 530 210') + `<g stroke-dasharray="3 13">${p('M300 40V390')}${p('M262 40V96')}${p('M338 40V96')}</g>`);
+const nail = wrap(460, 620,
+  p('M60 610C58 480 62 330 76 230C90 120 150 40 230 40C310 40 370 120 384 230C398 330 402 480 400 610') + p('M120 320C108 230 124 130 160 100C200 76 260 76 300 100C336 130 352 230 340 320C322 366 138 366 120 320Z'),
+  p('M132 330C160 276 300 276 328 330') + p('M136 142C190 112 270 112 324 142') + p('M104 330C124 392 336 392 356 330') + p('M92 520C160 540 300 540 368 520'));
+
 export const TEMPLATES: Record<TemplateId, { name: string; w: number; h: number; svg: string }> = {
   orelha: { name: 'Orelha', w: 460, h: 640, svg: ear },
   rosto: { name: 'Rosto', w: 560, h: 700, svg: face },
+  sobrancelha: { name: 'Sobrancelha', w: 760, h: 420, svg: brow },
   olho: { name: 'Olho', w: 760, h: 440, svg: eye },
+  nariz: { name: 'Nariz', w: 420, h: 500, svg: nose },
+  labios: { name: 'Lábios', w: 600, h: 420, svg: lips },
   mao: { name: 'Mão', w: 560, h: 720, svg: hand },
+  unha: { name: 'Unha', w: 460, h: 620, svg: nail },
   costas: { name: 'Costas', w: 620, h: 720, svg: back },
 };
 export const TEMPLATE_IDS = Object.keys(TEMPLATES) as TemplateId[];
 export const templateFor: Record<CategoryId, TemplateId> = {
-  piercing: 'orelha', sobrancelhas: 'rosto', cilios: 'olho', facial: 'rosto', corporal: 'costas', unhas: 'mao',
+  piercing: 'orelha', sobrancelhas: 'sobrancelha', cilios: 'olho', facial: 'rosto', corporal: 'costas', unhas: 'mao',
 };
 export const templateUrl = (id: TemplateId) => `data:image/svg+xml;base64,${btoa(TEMPLATES[id].svg)}`;
+
+/** Carimbos: peças prontas para posicionar sobre o molde. */
+const stamp = (w: number, h: number, body: string) => ({ w, h, url: `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`)}` });
+const gemAt = (x: number, y: number, k: number, c = '#c8143c') => `<path d="M${x} ${y - k}L${x + k} ${y - k * 0.3}L${x + k * 0.62} ${y + k * 0.8}H${x - k * 0.62}L${x - k} ${y - k * 0.3}Z" fill="${c}" stroke="#3a0d24" stroke-width="2"/><path d="M${x - k} ${y - k * 0.3}H${x + k}M${x - k * 0.62} ${y + k * 0.8}L${x} ${y - k * 0.3}L${x + k * 0.62} ${y + k * 0.8}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>`;
+export const STAMPS = {
+  argola: { name: 'Argola', ...stamp(64, 64, `<path d="M22 53A25 25 0 1 1 42 53" stroke="#3a0d24" stroke-width="7"/><path d="M22 53A25 25 0 1 1 42 53" stroke="#d9c3cc" stroke-width="3.5"/><circle cx="22" cy="54" r="6" fill="#d9c3cc" stroke="#3a0d24" stroke-width="2"/>${gemAt(43, 54, 8)}`) },
+  ponto: { name: 'Ponto de luz', ...stamp(40, 40, gemAt(20, 20, 16)) },
+  barra: { name: 'Barra', ...stamp(110, 28, '<path d="M14 14H96" stroke="#3a0d24" stroke-width="8"/><path d="M14 14H96" stroke="#d9c3cc" stroke-width="4"/><circle cx="13" cy="14" r="9" fill="#d9c3cc" stroke="#3a0d24" stroke-width="2.5"/><circle cx="97" cy="14" r="9" fill="#c8143c" stroke="#3a0d24" stroke-width="2.5"/>') },
+  marca: { name: 'Marcação', ...stamp(48, 48, '<circle cx="24" cy="24" r="14" stroke="#c8143c" stroke-width="3"/><path d="M24 3V15M24 33V45M3 24H15M33 24H45" stroke="#c8143c" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#c8143c"/>') },
+  evitar: { name: 'Evitar', ...stamp(56, 56, '<circle cx="28" cy="28" r="24" fill="#c8143c" fill-opacity=".14" stroke="#c8143c" stroke-width="4"/><path d="M12 44L44 12" stroke="#c8143c" stroke-width="4"/>') },
+  angulo: { name: 'Ângulo', ...stamp(96, 96, '<path d="M10 86H88M10 86L70 26" stroke="#3a0d24" stroke-width="3.5"/><path d="M52 26H70V44" stroke="#3a0d24" stroke-width="3.5"/><path d="M50 86A40 40 0 0 0 38 58" stroke="#c8143c" stroke-width="3.5"/>') },
+  medida: { name: 'Medida', ...stamp(150, 34, '<rect x="2" y="4" width="146" height="26" rx="5" fill="#cfe3ea" stroke="#3a0d24" stroke-width="2.5"/><path d="M14 5V18M26 5V12M38 5V12M50 5V18M62 5V12M74 5V12M86 5V18M98 5V12M110 5V12M122 5V18M134 5V12" stroke="#3a0d24" stroke-width="2"/>') },
+};
+export type StampId = keyof typeof STAMPS;
+export const STAMP_IDS = Object.keys(STAMPS) as StampId[];

@@ -6,6 +6,8 @@ import type { CategoryId, Clinic, CourseContent, State } from '../domain/types';
 import { to } from '../app/router';
 import { hideLive, lookLive, showLive } from './liveCard';
 import { PieceImage } from './Piece';
+import { PinArt } from './PinArt';
+import { onPin } from '../data/store';
 
 export const field = (c: CategoryId) => ({ '--field': CATEGORIES[c].field }) as CSSProperties;
 
@@ -72,8 +74,8 @@ export function NotFound({ what = 'Página' }: { what?: string }) {
 let push: (t: string) => void = () => {};
 export const toast = (t: string) => push(t);
 export function Toaster() {
-  const [msg, setMsg] = useState<{ t: string; k: number } | null>(null);
-  useEffect(() => { push = (t) => setMsg({ t, k: Date.now() }); return () => { push = () => {}; }; }, []);
+  const [msg, setMsg] = useState<{ t: string; k: number; pin?: string } | null>(null);
+  useEffect(() => { push = (t) => setMsg({ t, k: Date.now() }); const off = onPin((p) => setTimeout(() => setMsg({ t: `Novo pin: ${p.name}`, k: Date.now(), pin: p.id }), 500)); return () => { push = () => {}; off(); }; }, []);
   useEffect(() => { if (!msg) return; const h = setTimeout(() => setMsg(null), 3600); return () => clearTimeout(h); }, [msg]);
-  return <div className="toasts" role="status">{msg && <div key={msg.k} className="toast">{msg.t}</div>}</div>;
+  return <div className="toasts" role="status">{msg && <div key={msg.k} className="toast">{msg.pin && <PinArt id={msg.pin} won />}{msg.t}</div>}</div>;
 }

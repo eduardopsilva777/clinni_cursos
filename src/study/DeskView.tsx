@@ -7,6 +7,7 @@ interface Props { data: DeskData; focus: number | null; inset?: [number, number]
 /** Cena da mesa. Sem 3D disponível fica vazia: o painel ao lado tem os mesmos links. */
 export function DeskView({ data, focus, inset = [0, 0], thumbs = {}, embed = false, onHit, onFocus }: Props) {
   const ref = useRef<HTMLCanvasElement>(null), [api, setApi] = useState<DeskApi | null>(null);
+  const [turned, setTurned] = useState(false);
   const cb = useRef({ onHit, onFocus });
   cb.current = { onHit, onFocus };
   useEffect(() => {
@@ -16,7 +17,8 @@ export function DeskView({ data, focus, inset = [0, 0], thumbs = {}, embed = fal
     Promise.all([import('../three/desk'), fonts]).then(([m]) => {
       if (gone || !ref.current) return;
       scene = m.deskScene(ref.current, calmMotion(), data, {
-        onHit: (h) => { if (!scene) return; scene.dive(h, () => cb.current.onHit(h)); },
+        onHit: (h) => { if (!scene) return; if (h.kind === 'modulo') { scene.twirl(h.module); cb.current.onFocus?.(h.module); } else scene.dive(h, () => cb.current.onHit(h)); },
+        onTurn: setTurned,
         onFocus: (i) => cb.current.onFocus?.(i),
       }, embed);
       setApi(scene);
@@ -36,5 +38,8 @@ export function DeskView({ data, focus, inset = [0, 0], thumbs = {}, embed = fal
     if (!api) { sent.current = {}; return; }
     for (const [i, url] of Object.entries(thumbs)) if (url && sent.current[+i] !== url) { sent.current[+i] = url; api.thumb(+i, url); }
   }, [api, thumbs]);
-  return <canvas ref={ref} className={'desk-canvas' + (api ? ' is-ready' : '')} aria-hidden="true" />;
+  return <>
+    <canvas ref={ref} className={'desk-canvas' + (api ? ' is-ready' : '')} aria-hidden="true" />
+    {turned && <button className="btn btn-small desk-center" onClick={() => api?.center()}>Voltar ao ângulo inicial</button>}
+  </>;
 }

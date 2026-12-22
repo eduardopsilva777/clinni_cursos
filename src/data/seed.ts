@@ -190,7 +190,7 @@ export function seed(): State {
       enrollments.push({
         id: `d${ci}-${i}`, studentId: `d${who}`, studentName: NAMES[who], courseId: c.id, date: daysAgo(3 + i * 9 + ci * 2),
         paidCents: c.live!.priceCents, done: all.slice(0, Math.round((all.length * (i + 1)) / n)).map((l) => l.id),
-        quiz: {}, marks: [], cards: {}, lastLessonId: '', review: i > 0 && i <= 2 + (ci % 2) ? REVIEWS[(i + ci) % REVIEWS.length] : null,
+        quiz: {}, marks: [], cards: {}, days: [], drew: [], training: null, pins: {}, lastLessonId: '', review: i > 0 && i <= 2 + (ci % 2) ? REVIEWS[(i + ci) % REVIEWS.length] : null,
       });
     }
   });
