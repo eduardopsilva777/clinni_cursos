@@ -8,7 +8,9 @@ import { ClinicPage, CoursePage } from '../pages/Course';
 import { Checkout } from '../pages/Checkout';
 import { ForClinics, ClinicSignup } from '../pages/ForClinics';
 import { MyCourses, Onboarding } from '../pages/Student';
-import { LessonPage, QuizPage } from '../pages/Lesson';
+import { BoardPage, LessonPage, QuizPage } from '../pages/Lesson';
+import { DeskPage } from '../pages/Desk';
+import { MapPage, ReviewPage } from '../pages/Review';
 import { Certificate } from '../pages/Certificate';
 import { ClinicPanel } from '../pages/ClinicPanel';
 import { CourseEditor } from '../pages/CourseEditor';
@@ -28,6 +30,10 @@ function view(page: string, p: string[], courseTitle: (id: string) => string): V
     case 'cadastro-clinica': return { title: 'Cadastrar clínica', area: 'publico', el: <ClinicSignup plan={p[0]} /> };
     case 'boas-vindas': return { title: 'Boas-vindas', area: 'aluno', el: <Onboarding courseId={p[0]} /> };
     case 'meus-cursos': return { title: 'Meus cursos', area: 'aluno', el: <MyCourses /> };
+    case 'mesa': return { title: courseTitle(p[0]), area: 'aluno', el: <DeskPage key={p[0]} courseId={p[0]} /> };
+    case 'quadro': return { title: 'Quadro', area: 'aluno', el: <BoardPage key={p.join()} courseId={p[0]} moduleId={p[1]} /> };
+    case 'revisao': return { title: 'Revisão', area: 'aluno', el: <ReviewPage key={p[0]} courseId={p[0]} /> };
+    case 'mapa': return { title: 'Mapa de estudo', area: 'aluno', el: <MapPage key={p[0]} courseId={p[0]} /> };
     case 'aula': return { title: courseTitle(p[0]), area: 'aluno', el: <LessonPage key={p.join()} courseId={p[0]} lessonId={p[1]} /> };
     case 'quiz': return { title: 'Quiz', area: 'aluno', el: <QuizPage key={p.join()} courseId={p[0]} moduleId={p[1]} /> };
     case 'certificado': return { title: 'Certificado', area: 'aluno', el: <Certificate courseId={p[0]} /> };
@@ -52,8 +58,9 @@ export function App() {
 
   const cur = (page: string) => (route.page === page ? 'page' : undefined);
   const heroField = ['curso', 'comprar', 'boas-vindas'].includes(route.page) ? course(route.params[0])?.live?.category : undefined;
+  const study = ['mesa', 'quadro', 'revisao', 'mapa', 'aula', 'quiz'].includes(route.page) && !!course(route.params[0])?.live;
   return (
-    <div className={`app area-${v.area} page-${route.page}`} style={heroField ? { ['--field' as string]: CATEGORIES[heroField].field } : undefined}>
+    <div className={`app area-${v.area} page-${route.page}${study ? ' is-study' : ''}`} style={heroField ? { ['--field' as string]: CATEGORIES[heroField].field } : undefined}>
       <a className="skip" href="#conteudo" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Ir para o conteúdo</a>
       <header className="top">
         <a href={to('inicio')} aria-label="Clinni, início"><Logo /></a>

@@ -15,8 +15,8 @@ export function Onboarding({ courseId }: { courseId: string }) {
   const s = useApp(), c = s.courses.find((x) => x.id === courseId)?.live, mine = s.enrollments.find((e) => e.studentId === ME && e.courseId === courseId);
   const [step, setStep] = useState(0), [p, setP] = useState(s.profile);
   if (!c || !mine) return <NotFound />;
-  const plan = studyPlan(c, p.minutesPerWeek), first = nextLesson(c, mine);
-  const finish = () => { actions.setProfile({ ...p, name: p.name.trim(), onboarded: true }); if (first) go('aula', courseId, first.id); else go('meus-cursos'); };
+  const plan = studyPlan(c, p.minutesPerWeek);
+  const finish = () => { actions.setProfile({ ...p, name: p.name.trim(), onboarded: true }); go('mesa', courseId); };
   const choose = (patch: Partial<typeof p>) => { setP({ ...p, ...patch }); setStep(step + 1); };
   const opt = (on: boolean, label: string, onClick: () => void) => <button key={label} className="choice" aria-pressed={on} onClick={onClick}>{label}</button>;
   return (
@@ -40,7 +40,7 @@ export function Onboarding({ courseId }: { courseId: string }) {
             <ol className="weeks">
               {plan.map((w, i) => <li key={i}><strong>Semana {i + 1}</strong><span>{w.map((l) => l.title).join('; ')}</span><small>{duration(w.reduce((n, l) => n + l.minutes, 0))}</small></li>)}
             </ol>
-            <button className="btn" onClick={finish}>Começar primeira aula</button>
+            <button className="btn" onClick={finish}>Abrir minha mesa de estudo</button>
           </>
         )}
         {step > 0 && <button className="link" onClick={() => setStep(step - 1)}>Voltar</button>}
@@ -94,9 +94,5 @@ export function MyCourses() {
 function Next({ e, id, c, small = false }: { e: Enrollment; id: string; c: CourseContent; small?: boolean }) {
   const cls = 'btn' + (small ? ' btn-small' : ''), n = nextLesson(c, e);
   if (certificateReady(c, e)) return <a className={cls} href={to('certificado', id)}>Ver certificado</a>;
-  if (progress(c, e) === 100) {
-    const m = c.modules.find((x) => x.quiz.length && (e.quiz[x.id] ?? 0) < 70);
-    if (m) return <a className={cls} href={to('quiz', id, m.id)}>Fazer quiz pendente</a>;
-  }
-  return n ? <a className={cls} href={to('aula', id, n.id)}>{e.done.length ? 'Continuar' : 'Começar'}</a> : null;
+  return n ? <a className={cls} href={to('mesa', id)}>Abrir mesa de estudo</a> : null;
 }

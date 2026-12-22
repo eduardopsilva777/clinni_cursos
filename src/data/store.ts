@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import * as r from '../domain/rules';
+import * as study from '../domain/study';
 import type { Clinic, Course, CourseContent, Enrollment, Profile, State } from '../domain/types';
+import { clearBoards } from './boards';
 import { seed } from './seed';
 
 // Única porta de entrada dos dados. Na etapa 2, estas ações passam a chamar o servidor.
@@ -11,7 +13,7 @@ export function load(raw: string | null): State {
   try {
     const s = JSON.parse(raw ?? '') as State;
     const ok = s?.v === 1 && [s.clinics, s.courses, s.enrollments].every(Array.isArray) && !!s.profile;
-    return ok ? s : seed();
+    return ok ? { ...s, enrollments: s.enrollments.map(study.upgradeEnrollment) } : seed();
   } catch { return seed(); }
 }
 
@@ -43,7 +45,9 @@ export const actions = {
     enrollments: p.name ? state.enrollments.map((e) => (e.studentId === r.ME ? { ...e, studentName: p.name! } : e)) : state.enrollments,
   }),
   toggleLesson: (c: string, l: string) => set(r.toggleLesson(state, c, l)),
-  saveNote: (c: string, l: string, t: string) => set(r.saveNote(state, c, l, t)),
+  addMark: (c: string, lessonId: string, at: number | null, text: string) => set(study.addMark(state, c, { id: newId('nota'), lessonId, at, text })),
+  removeMark: (c: string, id: string) => set(study.removeMark(state, c, id)),
+  answerCard: (c: string, id: string, knew: boolean) => set(study.answerCard(state, c, id, knew, r.today())),
   saveQuiz: (c: string, m: string, n: number) => set(r.saveQuiz(state, c, m, n)),
   updateEnrollment: (c: string, p: Partial<Enrollment>) => set(r.updateEnrollment(state, c, p)),
 
@@ -77,5 +81,5 @@ export const actions = {
     }
     set(s);
   },
-  reset: () => set(seed()),
+  reset: () => { set(seed()); void clearBoards(); },
 };

@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CATEGORIES } from '../domain/categories';
 import { brl, count, duration } from '../domain/format';
 import { lessonsOf, totalMinutes } from '../domain/rules';
 import type { CategoryId, Clinic, CourseContent, State } from '../domain/types';
 import { to } from '../app/router';
+import { hideLive, lookLive, showLive } from './liveCard';
 import { PieceImage } from './Piece';
 
 export const field = (c: CategoryId) => ({ '--field': CATEGORIES[c].field }) as CSSProperties;
@@ -25,9 +26,18 @@ export const Check = () => <svg className="check" viewBox="0 0 20 20" aria-hidde
 export const Lock = () => <svg className="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9h10v8H5zM7 9V6.5a3 3 0 0 1 6 0V9" /></svg>;
 
 export function CourseCard({ id, c, clinic, rating, big = false }: { id: string; c: CourseContent; clinic?: Clinic; rating: { avg: number; n: number }; big?: boolean }) {
+  const art = useRef<HTMLSpanElement>(null), live = () => art.current && showLive(art.current, c.category, c.variant), rest = () => art.current && hideLive(art.current);
+  // No toque não há mouse: ganha vida o cartão que passa pelo meio da tela.
+  useEffect(() => {
+    if (!art.current || !matchMedia('(hover: none)').matches) return;
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) live(); else rest(); }, { rootMargin: '-42% 0px -42% 0px' });
+    seen.observe(art.current);
+    return () => seen.disconnect();
+  }, [c.category, c.variant]);
   return (
-    <a className={'card' + (big ? ' card-big' : '')} href={to('curso', id)} style={field(c.category)}>
-      <span className="card-art" style={{ viewTransitionName: `peca-${id}` }}><PieceImage category={c.category} variant={c.variant} /></span>
+    <a className={'card' + (big ? ' card-big' : '')} href={to('curso', id)} style={field(c.category)}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') live(); }} onPointerLeave={rest} onPointerMove={(e) => art.current && lookLive(art.current, e.clientX, e.clientY)} onFocus={live} onBlur={rest}>
+      <span ref={art} className="card-art" style={{ viewTransitionName: `peca-${id}` }}><PieceImage category={c.category} variant={c.variant} /></span>
       <span className="card-text">
         <strong>{c.title || 'Curso sem título'}</strong>
         {big && <span className="card-tag">{c.tagline}</span>}

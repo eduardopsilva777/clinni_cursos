@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CategoryId } from '../domain/types';
 import type { HeroScene, PieceScene } from '../three/scenes';
 
@@ -79,4 +79,15 @@ export function Hero3D({ active }: { active: CategoryId }) {
       <canvas ref={ref} aria-hidden="true" />
     </div>
   );
+}
+
+/** Só monta a cena 3D perto da tela, e libera a memória quando fica longe. */
+export function Near({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null), [near, setNear] = useState(false);
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '700px 0px' });
+    seen.observe(ref.current!);
+    return () => seen.disconnect();
+  }, []);
+  return <div ref={ref} className="near">{near && children}</div>;
 }

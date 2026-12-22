@@ -9,14 +9,20 @@
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "e2e": "node e2e/journey.mjs",
-    "pieces": "node scripts/render-pieces.mjs"
+    "pieces": "node scripts/render-pieces.mjs",
+    "fonts": "node scripts/copy-fonts.mjs",
+    "predev": "npm run fonts",
+    "prebuild": "npm run fonts",
+    "e2e:estudo": "node e2e/study.mjs"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "@excalidraw/mermaid-to-excalidraw": "file:./vendor/sem-mermaid"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
@@ -26,5 +32,11 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@excalidraw/mermaid-to-excalidraw": "$@excalidraw/mermaid-to-excalidraw",
+    "@excalidraw/excalidraw": {
+      "nanoid": "^3.3.18"
+    }
   }
 }

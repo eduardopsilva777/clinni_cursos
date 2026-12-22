@@ -60,12 +60,13 @@ await link('Comprar curso').first().click();
 await p.getByLabel(/^Seu nome/).fill('Ana Souza'); await fits('compra'); await btn('Concluir compra').click();
 await sees('Como podemos te chamar?'); await btn('Continuar').click();
 await btn('Começando agora').click(); await btn('Oferecer um serviço novo').click(); await btn('1 hora').click();
-await sees('Ana, seu plano tem 1 semana'); await fits('onboarding'); await btn('Começar primeira aula').click();
+await sees('Ana, seu plano tem 1 semana'); await fits('onboarding'); await btn('Abrir minha mesa de estudo').click();
+await fits('mesa'); await link(/Começar: Aula única/).click();
 
 // Estuda; as anotações resistem a recarregar a página
-await p.getByLabel('Suas anotações').fill('Lembrar disto'); await p.reload();
-assert.equal(await p.getByLabel('Suas anotações').inputValue(), 'Lembrar disto');
-await fits('aula'); await btn('Concluir e continuar').click();
+await p.getByLabel(/^Nova nota/).fill('Lembrar disto'); await btn('Anotar').click(); await p.reload();
+await sees('Lembrar disto');
+await fits('aula'); await btn('Concluir aula').click(); await link(/Quiz do módulo/).click();
 await p.getByRole('radio', { name: '3' }).check(); await btn('Enviar respostas').click(); await sees('Você acertou 0%');
 await btn('Tentar de novo').click(); await p.getByRole('radio', { name: '4' }).check(); await btn('Enviar respostas').click();
 await sees('Aprovado com 100%'); await fits('quiz'); await link('Ver certificado').first().click();

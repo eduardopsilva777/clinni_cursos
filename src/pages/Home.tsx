@@ -1,17 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../data/store';
-import { to } from '../app/router';
+import { go, to } from '../app/router';
 import { CATEGORIES, CATEGORY_IDS } from '../domain/categories';
 import { count } from '../domain/format';
-import { listedCourses, today } from '../domain/rules';
-import type { CategoryId } from '../domain/types';
+import { lessonsOf, listedCourses, today } from '../domain/rules';
+import type { CategoryId, Enrollment } from '../domain/types';
 import { CourseCard, field, ratingOf } from '../ui/bits';
-import { Hero3D, Piece3D } from '../ui/Piece';
+import { Hero3D, Near, Piece3D } from '../ui/Piece';
+import { deskData } from '../study/deskData';
+import { DeskView } from '../study/DeskView';
 
 const STEPS = [
   ['Compre', 'O curso entra no seu painel na hora, com todas as aulas e materiais.'],
   ['Conte sobre você', 'Quatro perguntas rápidas viram um plano de estudo no seu ritmo.'],
-  ['Assista e pratique', 'Marque aulas, preencha listas de conferência e faça um quiz por módulo.'],
+  ['Assista e desenhe', 'Risque o quadro ao lado do vídeo, anote no momento certo e revise com cartas.'],
   ['Receba o certificado', 'Com as aulas concluídas e os quizzes aprovados, ele fica pronto na hora.'],
 ] as const;
 
@@ -48,6 +50,8 @@ export function Home() {
         </div>
       </section>
 
+      <DeskShow />
+
       <Journey />
 
       <section className="band">
@@ -73,6 +77,30 @@ export function Home() {
   );
 }
 
+/** A mesa de verdade, com um curso de exemplo pela metade. */
+function DeskShow() {
+  const s = useApp(), course = listedCourses(s, today()).find((c) => c.live.modules.length > 2), [on, setOn] = useState<number | null>(1);
+  const data = useMemo(() => {
+    if (!course) return null;
+    const m = course.live.modules, e = { done: lessonsOf(course.live).slice(0, m[0].lessons.length + 1).map((l) => l.id), quiz: { [m[0].id]: 100 }, cards: {}, lastLessonId: '' } as unknown as Enrollment;
+    return deskData('exemplo', course.live, e);
+  }, [course?.id]);
+  if (!course || !data) return null;
+  return (
+    <section className="desk-show" style={field(course.live.category)}>
+      <div className="wrap desk-show-text">
+        <h2>Aqui o curso é uma mesa, não uma lista de vídeos</h2>
+        <p className="lead">Cada módulo é uma peça que você termina. Em volta dela ficam as aulas, o quiz e um quadro para riscar enquanto assiste.</p>
+        <div className="row">
+          {course.live.modules.map((m, i) => <button key={m.id} className="chip" aria-pressed={on === i} onClick={() => setOn(i)}>{m.title}</button>)}
+          <button className="chip" aria-pressed={on === null} onClick={() => setOn(null)}>Mesa inteira</button>
+        </div>
+      </div>
+      <div className="desk-show-stage"><Near><DeskView embed data={data} focus={on} onFocus={setOn} onHit={() => go('curso', course.id)} /></Near></div>
+    </section>
+  );
+}
+
 /** A rolagem dá acabamento à peça, do gesso ao polido, enquanto as etapas passam. */
 function Journey() {
   const ref = useRef<HTMLElement>(null), [p, setP] = useState(0);
@@ -91,7 +119,7 @@ function Journey() {
   return (
     <section className="journey" ref={ref}>
       <div className="wrap journey-in">
-        <div className="journey-art"><Piece3D category="facial" finish={p} /></div>
+        <div className="journey-art"><Near><Piece3D category="facial" finish={p} /></Near></div>
         <div className="journey-text">
           <h2>Cada aula dá acabamento à sua peça</h2>
           <p>Todo curso começa como uma peça de gesso. Ela ganha cor e brilho conforme você avança, até o certificado.</p>

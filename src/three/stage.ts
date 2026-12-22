@@ -44,7 +44,7 @@ export function createStage(canvas: HTMLCanvasElement, calm: boolean, frame: (ti
   let raf = 0, last = 0, clock = 0, visible = false;
   const draw = (now: number) => {
     raf = 0;
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
     last = now; clock += calm ? 0 : dt;
     frame(clock, calm ? 1 : dt, stage);
     renderer.render(scene, camera);

@@ -53,7 +53,7 @@ export function buy(s: State, courseId: string, day: string): State {
   if (!course || myEnrollment(s, courseId)) return s;
   const e: Enrollment = {
     id: `${ME}-${courseId}`, studentId: ME, studentName: s.profile.name, courseId, date: day,
-    paidCents: course.live.priceCents, done: [], quiz: {}, notes: {}, lastLessonId: '', review: null,
+    paidCents: course.live.priceCents, done: [], quiz: {}, marks: [], cards: {}, lastLessonId: '', review: null,
   };
   return { ...s, enrollments: [...s.enrollments, e] };
 }
@@ -65,8 +65,6 @@ export const updateEnrollment = (s: State, courseId: string, patch: Partial<Enro
 export const toggleLesson = (s: State, courseId: string, lessonId: string) => patchMine(s, courseId, (e) => ({
   done: e.done.includes(lessonId) ? e.done.filter((x) => x !== lessonId) : [...e.done, lessonId],
 }));
-export const saveNote = (s: State, courseId: string, lessonId: string, text: string) =>
-  patchMine(s, courseId, (e) => ({ notes: { ...e.notes, [lessonId]: text } }));
 export const saveQuiz = (s: State, courseId: string, moduleId: string, score: number) =>
   patchMine(s, courseId, (e) => ({ quiz: { ...e.quiz, [moduleId]: Math.max(score, e.quiz[moduleId] ?? 0) } }));
 

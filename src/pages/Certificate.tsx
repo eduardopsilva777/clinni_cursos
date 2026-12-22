@@ -27,7 +27,7 @@ export function Certificate({ courseId }: { courseId: string }) {
           <small>Documento de demonstração, sem validade.</small>
         </div>
       </article>
-      <div className="row no-print">{canPrint() && <button className="btn" onClick={() => window.print()}>Imprimir ou salvar em PDF</button>}<a className="btn btn-line" href={to('cursos')}>Escolher próximo curso</a></div>
+      <div className="row no-print">{canPrint() && <button className="btn" onClick={() => window.print()}>Imprimir ou salvar em PDF</button>}<a className="btn btn-line" href={to('mapa', courseId)}>Ver mapa de estudo</a><a className="btn btn-line" href={to('cursos')}>Escolher próximo curso</a></div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { useApp } from '../data/store';
 import { to } from '../app/router';
 import { brl, count, duration, lines } from '../domain/format';
-import { isSelling, listedCourses, myEnrollment, nextLesson, today, totalMinutes } from '../domain/rules';
+import { isSelling, listedCourses, myEnrollment, today, totalMinutes } from '../domain/rules';
 import type { CourseContent } from '../domain/types';
 import { Check, courseFacts, CourseCard, field, Lock, NotFound, Rating, ratingOf, Star } from '../ui/bits';
 import { Piece3D, PieceImage } from '../ui/Piece';
@@ -12,10 +12,10 @@ export function CoursePage({ id }: { id: string }) {
   const clinic = s.clinics.find((k) => k.id === course?.clinicId);
   const selling = isSelling(clinic, today());
   if (!course?.live || (!selling && !mine)) return <NotFound what="Curso" />;
-  const c = course.live, next = nextLesson(c, mine), free = c.modules.flatMap((m) => m.lessons).find((l) => l.free);
+  const c = course.live, free = c.modules.flatMap((m) => m.lessons).find((l) => l.free);
   const reviews = s.enrollments.filter((e) => e.courseId === id && e.review);
   const buy = mine
-    ? <a className="btn" href={next ? to('aula', id, next.id) : to('meus-cursos')}>Continuar curso</a>
+    ? <a className="btn" href={to('mesa', id)}>Abrir mesa de estudo</a>
     : <a className="btn" href={to('comprar', id)}>Comprar curso</a>;
   return (
     <>

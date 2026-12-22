@@ -47,6 +47,8 @@ export interface Clinic {
   /** Último dia pago da mensalidade, AAAA-MM-DD. */
   paidUntil: string;
 }
+/** Nota do aluno. `at` é o segundo do vídeo, ou nulo quando não tem momento. */
+export interface Mark { id: string; lessonId: string; at: number | null; text: string }
 export interface Review { stars: number; text: string }
 export interface Enrollment {
   id: string;
@@ -58,7 +60,9 @@ export interface Enrollment {
   done: string[];
   /** Melhor nota de cada quiz, de 0 a 100. */
   quiz: Record<string, number>;
-  notes: Record<string, string>;
+  marks: Mark[];
+  /** Revisão de cada carta: caixa atual e próximo dia. */
+  cards: Record<string, { box: number; due: string }>;
   lastLessonId: string;
   review: Review | null;
   /** Dia em que o certificado foi emitido. */
