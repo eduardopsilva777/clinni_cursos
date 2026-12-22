@@ -61,6 +61,8 @@ export interface Enrollment {
   notes: Record<string, string>;
   lastLessonId: string;
   review: Review | null;
+  /** Dia em que o certificado foi emitido. */
+  certifiedOn?: string;
 }
 export interface Profile {
   name: string;

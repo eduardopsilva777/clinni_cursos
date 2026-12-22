@@ -21,13 +21,13 @@ persiste no navegador; páginas React só leem o estado e chamam ações. Three.
 - Armazenamento do navegador bloqueado ou corrompido: o site abre com os dados iniciais.
 
 ## Tarefas
-- [ ] **1. Regras e testes** `src/domain/{types,rules,video}.ts`, `src/domain/*.test.ts`:
+- [x] **1. Regras e testes** `src/domain/{types,rules,video}.ts`, `src/domain/*.test.ts`:
   `isListed`, `canWatch`, `progress`, `certificateReady`, `buy`, `editDraft`, `submitCourse`,
   `reviewCourse`, `canSubmit`, `studyPlan`, `scoreQuiz`, `parseVideo`.
-- [ ] **2. Dados e rotas** `src/data/{seed,store}.ts`, `src/app/router.ts` com testes de persistência e rota.
-- [ ] **3. Peças 3D** `src/three/*`, imagens geradas por `scripts/render-pieces.mjs` em `public/pieces`.
-- [ ] **4. Vitrine** início, cursos, curso, clínica, para clínicas, compra.
-- [ ] **5. Aluno** onboarding, meus cursos, aula, quiz, certificado.
-- [ ] **6. Clínica e administração** cadastro, cursos, editor, alunos, assinatura, aprovações.
-- [ ] **7. Verificação** `e2e/journey.mjs` percorre clínica → aprovação → compra → aulas → certificado;
+- [x] **2. Dados e rotas** `src/data/{seed,store}.ts`, `src/app/router.ts` com testes de persistência e rota.
+- [x] **3. Peças 3D** `src/three/*`, imagens geradas por `scripts/render-pieces.mjs` em `public/pieces`.
+- [x] **4. Vitrine** início, cursos, curso, clínica, para clínicas, compra.
+- [x] **5. Aluno** onboarding, meus cursos, aula, quiz, certificado.
+- [x] **6. Clínica e administração** cadastro, cursos, editor, alunos, assinatura, aprovações.
+- [x] **7. Verificação** `e2e/journey.mjs` percorre clínica → aprovação → compra → aulas → certificado;
   capturas no computador e no celular; README.

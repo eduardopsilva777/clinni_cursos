@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="720" height="720" style="width:720px;height:720px"></canvas>
+<script type="module">
+import * as T from 'three';
+import { buildPiece, plasterOf } from '/src/three/pieces.ts';
+import { createStage } from '/src/three/stage.ts';
+const s = createStage(document.getElementById('c'), true, () => {});
+const h = new T.Group(); s.scene.add(h);
+s.renderer.setSize(720, 720, false); s.camera.aspect = 1; s.camera.position.z = 9.2; s.camera.updateProjectionMatrix();
+h.rotation.set(0.16, -0.5, 0);
+window.shoot = (cat, v, plaster) => {
+  h.clear(); const p = buildPiece(cat, v); h.add(plaster ? plasterOf(p) : p);
+  s.renderer.render(s.scene, s.camera);
+  return document.getElementById('c').toDataURL('image/webp', 0.86);
+};
+window.ready = true;
+</script>
